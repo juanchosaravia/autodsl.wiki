@@ -36,6 +36,16 @@ class PersonAutoDslBuilder() {
     fun build(): Person = Person(name)
 }
 ```
+#### Custom DSL name
+The function name will be defined by the Class name de-capitalized. You can configure that name by simple doing:
+```
+@AutoDsl(dslName = "newPerson")
+class Person(val name: String)
+```
+and invoke it like this:
+```
+val me = newPerson {
+```
 
 #### Required vs Optional parameters
 By default all properties are treated as Required so in this case if you don't provide a `name` for person then at runtime you will receive an exception indicating that this field `name` is required and must be set. 
@@ -43,3 +53,146 @@ In order to indicate is Optional you just need to set the property as nullable t
 So if I update Person class like this it will not throw an exception and the variable will be initialized with a `null` value:
 
 `class Person(val name: String?)`
+
+#### DslMarker
+By default AutoDsl will use an internal DslMarker called `@AutoDslMarker` so you don't have to worry about scopes inside builders. You can read more about the purpose of it in this [DslMarker Kotlin page](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-dsl-marker/index.html).
+
+#### Properties annotated with `@AutoDsl`
+Let's update our Person class with more properties:
+```
+@AutoDsl
+class Person(
+    val name: String,
+    val age: Int,
+    val address: Address?
+)
+
+@AutoDsl
+class Address(val street: String, val zipCode: Int)
+```
+
+Now one of the properties type in Person is also annotated with `@AutoDsl`, which is `Address`.
+If the property were not recognized then you would have something like this:
+```
+val me = person {
+            name = "Carlos Gardel"
+            age = 60
+            address = address {
+                street = "200 Celebration Bv"
+                zipCode = 34747
+            }
+```
+But the library will provide a better integration with Address allowing you this:
+```
+val me = person {
+            name = "Carlos Gardel"
+            age = 60
+            address {
+                street = "200 Celebration Bv"
+                zipCode = 34747
+            }
+```
+
+#### Java Friendly
+We didn't forget about Java, so the Builders will be usable from Java and also with handy methods to create new instances like this:
+```
+new PersonAutoDslBuilder()
+                .withName("Juan")
+                .withAge(12)
+                .withAddress(new AddressAutoDslBuilder()
+                        .withStreet("200 Celebration Bv")
+                        .withZipCode(34747)
+                        .build())
+                .build();
+```
+
+## @AutoDslConstructor
+When there is more than one constructor this is the logic to choose one:
+1. Use the annotated constructor with `@AutoDslConstructor`.
+2. If no annotation, then take the first public constructor.
+3. If no public constructor nor annotation, then show an error that the DSL cannot be generated.
+
+This is a valid example:
+```
+@AutoDsl
+class Location {
+    val lat: Float
+    val lng: Float
+
+    constructor() {
+        lat = 0F
+        lng = 0F
+    }
+
+    @AutoDslConstructor
+    constructor(lat: Float, lng: Float) {
+        this.lat = lat
+        this.lng = lng
+    }
+}
+```
+
+## @AutoDslCollection
+Collections are one of the most interesting parts in DSL. In order to provide the best DSL experience out-of-the-box, the library provides extra functions for `List` and `Set` types.
+
+Let's take this example:
+```
+@AutoDsl
+class Person(
+    val name: String,
+    ...
+    val friends: List<Person>?,
+    val keys: Set<String>?
+)
+```
+For `List` and `Set` the library will provide a function for the DSL to create them using as concrete class. 
+* In case of `List` it will be an `ArrayList` 
+* A `HashSet` for `Set`.
+
+So if this feature were not enabled, you would have to do this:
+```
+     person {
+            ...
+            friends = listOf(
+                person {
+                    name = "Arturo"
+                    age = 30
+                },
+                person {
+                    name = "Tiwa"
+                    age = 31
+                }
+            )
+     }
+```
+
+but with the support of those types, you can improve it:
+```
+      person {
+            ...
+            friends {
+                +person {
+                    name = "Arturo"
+                    age = 30
+                }
+                +person {
+                    name = "Tiwa"
+                    age = 31
+                }
+            }
+      }
+```
+Much better right!
+
+#### Custom collection types
+If you want to specify the type of the collection, let's say `keys` has to be a `TreeSet`, then this is what you can do:
+
+```
+@AutoDsl // indicates to create an associated Builder for this class
+class Person(
+    ...
+    val friends: List<Person>?,
+    @AutoDslCollection(concreteType = TreeSet::class)
+    val keys: Set<String>?
+)
+```
