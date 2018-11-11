@@ -133,9 +133,7 @@ class Location {
 ```
 
 ## @AutoDslCollection
-Collections are one of the most interesting parts in DSL. In order to provide the best DSL experience out-of-the-box, the library provides extra functions for `List` and `Set` types.
-
-Let's take this example:
+Collections are one of the most interesting parts in DSL. Let's take this example:
 ```
 @AutoDsl
 class Person(
@@ -145,11 +143,7 @@ class Person(
     val keys: Set<String>?
 )
 ```
-For `List` and `Set` the library will provide a function for the DSL to create them using as concrete class. 
-* In case of `List` it will be an `ArrayList` 
-* A `HashSet` for `Set`.
-
-So if this feature were not enabled, you would have to do this:
+Normally you would have to define the concrete type and the list in this way:
 ```
      person {
             ...
@@ -165,8 +159,7 @@ So if this feature were not enabled, you would have to do this:
             )
      }
 ```
-
-but with the support of those types, you can improve it:
+But with AutoDsl you will have a better integration for Collections. So for the previous example you can improve it like this without changing anything in your models:
 ```
       person {
             ...
@@ -184,6 +177,16 @@ but with the support of those types, you can improve it:
 ```
 Much better right!
 
+Currently the out-of-the-box supported collections are:
+
+| Collection Type | Concrete Type |
+|:---------------:|:-------------:|
+|       List      |   ArrayList   |
+|   MutableList   |   ArrayList   |
+|       Set       |    HashSet    |
+|    MutableSet   |    HashSet    |
+
+
 #### Custom collection types
 If you want to specify the type of the collection, let's say `keys` has to be a `TreeSet`, then this is what you can do:
 
@@ -191,7 +194,6 @@ If you want to specify the type of the collection, let's say `keys` has to be a 
 @AutoDsl // indicates to create an associated Builder for this class
 class Person(
     ...
-    val friends: List<Person>?,
     @AutoDslCollection(concreteType = TreeSet::class)
     val keys: Set<String>?
 )
