@@ -187,7 +187,7 @@ Currently the out-of-the-box supported collections are:
 |    MutableSet   |    HashSet    |
 
 
-#### Custom collection types
+### Custom collection types
 If you want to specify the type of the collection, let's say `keys` has to be a `TreeSet`, then this is what you can do:
 
 ```
@@ -198,3 +198,63 @@ class Person(
     val keys: Set<String>?
 )
 ```
+
+### Inline collections
+Another property inside `@AutoDslCollection` is `inline` flag. This flag will be really useful to avoid long nested lists. Let's take this example:
+
+```
+@AutoDsl
+internal class Box(
+    val items: Set<String>,
+    val stamps: List<Stamp>?
+)
+
+@AutoDsl
+internal class Stamp(
+    val names: List<String>
+)
+```
+
+This will generate the following DSL:
+```
+      box {
+            items {
+                +"Hello"
+                +"World"
+            }
+            stamps {
+                +stamp {
+                    names {
+                        +"USA"
+                        +"ARG"
+                    }
+                }
+            }
+        }
+```
+As you can see we have `stamps` that contains a `stamp` and of this one a list of `names`.
+To avoid this long nested list, we have another feature called `inline` inside `@AutoDslCollection` and for this example let's avoid declaring `stamps` function and just add a `stamp` directly in the context of the `box` that which at the end will be added into the `stamps` variable. 
+
+So in order to do that you just need to add the `@AutoDslCollection` annotation with `inline` in `true`:
+```
+@AutoDsl
+internal class Box(
+    val items: Set<String>,
+    @AutoDslCollection(concreteType = ArrayList::class, inline = true)
+    val stamps: List<Stamp>?
+)
+```
+And now you will be able to use the DSL like this:
+```
+        box {
+            +stamp {
+                names {
+                    +"USA"
+                    +"ARG"
+                }
+            }
+        }
+```
+This is much cleaner! The DSL will take care of the newly added `stamp` and put it into the `stamps` variable.
+
+> Important Note: If you have two or more collections with the same parameterized type, let's say stamps is a `List<String>` and items a `Set<String>`, you will not be able to use `@AutoDslCollection` with `inline` in `true` for both collections as it's not possible to know if the `String` that you are trying to add would go to the list or the set. But if the parameterized types are different then you are free to use it in both collections.
