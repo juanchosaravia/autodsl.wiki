@@ -1,3 +1,11 @@
+# Table of Contents
+1. [Introduction](#introduction)
+2. [Annotations](#annotations)
+⋅⋅*. [@AutoDsl](#autodsl)
+⋅⋅*. [@AutoDslConstructor](#autodslconstructor)
+⋅⋅*. [@AutoDslCollection](#autodslcollection)
+3. [Default Parameters](#default-parameters)
+
 # Introduction
 AutoDsl is an annotation processing library to generate DSL (Domain Specific Language) from your Kotlin classes.
 
@@ -258,3 +266,20 @@ And now you will be able to use the DSL like this:
 This is much cleaner! The DSL will take care of the newly added `stamp` and put it into the `stamps` variable.
 
 > Important Note: If you have two or more collections with the same parameterized type, let's say stamps is a `List<String>` and items a `Set<String>`, you will not be able to use `@AutoDslCollection` with `inline` in `true` for both collections as it's not possible to know if the `String` that you are trying to add would go to the list or the set. But if the parameterized types are different then you are free to use it in both collections.
+
+
+## Default Parameters
+Default parameters is not currently supported as there are some limitations while reading Kotlin Metadata and in the annotation process to get those values. So one way to mitigate this would like this:
+
+Instead of doing this:
+```
+class Person(val name: String = "Carlos Gardel")
+```
+You might move this check inside the class:
+```
+class Person(name: String?) {
+    val name = name ?: "Carlos Gardel"
+}
+```
+
+I now this doesn't feel good but the other alternative to this solution would be to auto-generate a Builder with all possible constructor invocations depending on the values that where provided but for classes with lots of parameters with default values would cause to create a huge function with all these combinations.
