@@ -1,15 +1,19 @@
-# Table of Contents
-1. [Introduction](#introduction)
-2. [Annotations](#annotations)
-⋅⋅*. [@AutoDsl](#autodsl)
-⋅⋅*. [@AutoDslConstructor](#autodslconstructor)
-⋅⋅*. [@AutoDslCollection](#autodslcollection)
-3. [Default Parameters](#default-parameters)
-
 # Introduction
 AutoDsl is an annotation processing library to generate DSL (Domain Specific Language) from your Kotlin classes.
 
 DSL is a great way to provide abstraction from a particular application domain so your users/clients can easily interact with your systems/libraries/apis in a more readable way.
+
+# Table of Contents
+1. [Annotations](#annotations)
+
+    1. [@AutoDsl](#autodsl)
+
+    2. [@AutoDslConstructor](#autodslconstructor)
+
+    3. [@AutoDslCollection](#autodslcollection)
+2. [Default Parameters](#default-parameters)
+
+
 
 # Annotations
 The library comes with a set of annotations that will tell the processor how to generate your DSL. The annotations covers most of the common cases and for more advance one we will see later how to achieve them.
