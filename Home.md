@@ -273,17 +273,52 @@ This is much cleaner! The DSL will take care of the newly added `stamp` and put 
 
 
 ## Default Parameters
-Default parameters is not currently supported as there are some limitations while reading Kotlin Metadata and in the annotation process to get those values. So one way to mitigate this would like this:
+Default parameters is not currently supported as there is no way to get those default values and use it in the annotation processor to generate the proper code. 
 
-Instead of doing this:
+The code will be compiled in different constructors that invokes one to another according to those that you set or not a value. 
+
+Let's say you have this class:
 ```
-class Person(val name: String = "Carlos Gardel")
+class Person(val name: String? = "Gardel",
+             val friends: List<Person> = emptyList())
 ```
-You might move this check inside the class:
+
+The code will be decompiled in something like this:
 ```
-class Person(name: String?) {
-    val name = name ?: "Carlos Gardel"
+   public Person(@Nullable String name, @NotNull List friends) {
+      Intrinsics.checkParameterIsNotNull(friends, "friends");
+      super();
+      this.name = name;
+      this.friends = friends;
+   }
+
+   public Person(String var1, List var2, int var3, DefaultConstructorMarker var4) {
+      if ((var3 & 1) != 0) {
+         var1 = "Gardel";
+      }
+
+      if ((var3 & 2) != 0) {
+         var2 = CollectionsKt.emptyList();
+      }
+
+      this(var1, var2);
+   }
+
+   public Person() {
+      this((String)null, (List)null, 3, (DefaultConstructorMarker)null);
+   }
+```
+Internally will use some flags to know which variable has to have the default value.
+At the end, those are different constructors and not metadata that we can extract and use to generate the code.
+
+#### How to tackle this
+One way to mitigate this would  be to do this this:
+```
+class Person(val name: String, 
+             friends: List<Person>?) {
+    val friends = friends ?: emptyList()
 }
 ```
+Remove the `val` from friends constructor and do the null check internally.
 
-I now this doesn't feel good but the other alternative to this solution would be to auto-generate a Builder with all possible constructor invocations depending on the values that where provided but for classes with lots of parameters with default values would cause to create a huge function with all these combinations.
+I now this doesn't feel good but it's a cleaner option that I have come up right now.
