@@ -273,52 +273,15 @@ This is much cleaner! The DSL will take care of the newly added `stamp` and put 
 
 
 ## Default Parameters
-Default parameters is not currently supported as there is no way to get those default values and use it in the annotation processor to generate the proper code. 
+Default parameters is not currently supported as there is no way to get those default values from Kotlin Metadata in the annotation process as at the end those values are assigned inside the constructor.
 
-The code will be compiled in different constructors that invokes one to another according to those that you set or not a value. 
-
-Let's say you have this class:
-```
-class Person(val name: String? = "Gardel",
-             val friends: List<Person> = emptyList())
-```
-
-The code will be decompiled in something like this:
-```
-   public Person(@Nullable String name, @NotNull List friends) {
-      Intrinsics.checkParameterIsNotNull(friends, "friends");
-      super();
-      this.name = name;
-      this.friends = friends;
-   }
-
-   public Person(String var1, List var2, int var3, DefaultConstructorMarker var4) {
-      if ((var3 & 1) != 0) {
-         var1 = "Gardel";
-      }
-
-      if ((var3 & 2) != 0) {
-         var2 = CollectionsKt.emptyList();
-      }
-
-      this(var1, var2);
-   }
-
-   public Person() {
-      this((String)null, (List)null, 3, (DefaultConstructorMarker)null);
-   }
-```
-Internally will use some flags to know which variable has to have the default value.
-At the end, those are different constructors and not metadata that we can extract and use to generate the code.
-
-#### How to tackle this
-One way to mitigate this would  be to do this this:
+One way to mitigate this would be to do this:
 ```
 class Person(val name: String, 
              friends: List<Person>?) {
     val friends = friends ?: emptyList()
 }
 ```
-Remove the `val` from friends constructor and do the null check internally.
+Remove the `val` from friends constructor and defined it internally with a null check.
 
-I now this doesn't feel good but it's a cleaner option that I have come up right now.
+I now this doesn't feel good but it's the cleaner option that I have come up right now.
