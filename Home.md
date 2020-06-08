@@ -285,3 +285,17 @@ class Person(val name: String,
 Remove the `val` from friends constructor and defined it internally with a null check.
 
 I now this doesn't feel good but it's the cleaner option that I have come up right now.
+
+
+## Sealed Classes
+If you want to annotate a class inside a Sealed Class then you will need to declare the sealed classes outside the main sealed class like this:
+```
+sealed class StampType
+
+@AutoDsl
+class GoldStamp(val price: Double): StampType()
+object MetalStamp : StampType()
+object BronzeStamp : StampType()
+```
+
+This is the only way to auto-generate the builder and extension function of this annotated class with AutoDsl.
