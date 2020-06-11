@@ -27,7 +27,7 @@ Let's review a simple scenario that will guide us to understand more complex sce
 class Person(val name: String)
 ```
 
-This is going to produce a DSL for `Person`, so now you can create this instance like this:
+This is going to produce a DSL for `Person`, so now you can create a new instance of `Person` class with this syntax:
 ```
 val me = person {
     // init block
@@ -36,8 +36,9 @@ val me = person {
 ```
 
 Behind the scene the `AutoDsl` is producing a `Function` and a `Builder`.
-The Builder `PersonAutoDslBuilder` is the mutable object where you will be able to initialize all your variables, so `Person` can remains as a non-mutable object and the function `person` to create the `Person` instance using the builder.
+The Builder `PersonAutoDslBuilder` is the mutable object where you will be able to initialise all your variables, so `Person` can remains as a **non-mutable object** and the function `person` to create the `Person` instance using the builder.
 
+The auto-generated code will look like this:
 ```
 fun person(block: PersonAutoDslBuilder.() -> Unit): Person = PersonAutoDslBuilder().apply(block).build()
 
@@ -83,8 +84,9 @@ class Person(
 class Address(val street: String, val zipCode: Int)
 ```
 
-Now one of the properties type in Person is also annotated with `@AutoDsl`, which is `Address`.
-If the property were not recognized then you would have something like this:
+Now one of the properties type in `Person` is also annotated with `@AutoDsl`, which is `Address`.
+
+If the property were **not** recognized then you would have something like this:
 ```
 val me = person {
             name = "Carlos Gardel"
@@ -94,7 +96,7 @@ val me = person {
                 zipCode = 34747
             }
 ```
-But the library will provide a better integration with Address allowing you this:
+But the library will provide a better integration with Address allowing you to do this:
 ```
 val me = person {
             name = "Carlos Gardel"
@@ -110,7 +112,7 @@ We didn't forget about Java, so the Builders will be usable from Java and also w
 ```
 new PersonAutoDslBuilder()
                 .withName("Juan")
-                .withAge(12)
+                .withAge(36)
                 .withAddress(new AddressAutoDslBuilder()
                         .withStreet("200 Celebration Bv")
                         .withZipCode(34747)
